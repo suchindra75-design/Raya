@@ -3,6 +3,15 @@ const $ = id => document.getElementById(id);
 const api = (path, body) => fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
   .then(r => { if (r.status === 401) unpaired(); return r; });
 
+// The Android app holds this page beside Raya's own (android/), and shows the two as tabs.
+if (window.RayaApp) {
+  document.documentElement.classList.add('app');
+  $('tabs').hidden = false;
+  document.querySelector('[data-tab=raya]').onclick = () => RayaApp.show('raya');
+  $('why').textContent = 'Plug the phone into the Mac, open Raya’s folder in Terminal and run this:';
+  document.querySelector('#unpaired code').textContent = 'python tools/phone_app.py';
+}
+
 function unpaired(why) {
   $('home').hidden = true; $('unpaired').hidden = false;
   if (why) $('why').textContent = why;

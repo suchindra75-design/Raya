@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The same lamp as tools/make_phone_icons.py draws. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp" android:height="108dp" android:viewportWidth="740" android:viewportHeight="740">
+  <group android:translateX="114" android:translateY="114">
+    <path android:pathData="M210,292 60,560H452L302,292z">
+      <aapt:attr name="android:fillColor"><gradient android:startX="256" android:startY="292" android:endX="256" android:endY="560" android:startColor="#F2FFC978" android:endColor="#00E08E35"/></aapt:attr>
+    </path>
+    <path android:pathData="M256,-120V130" android:strokeColor="#05080A" android:strokeWidth="10"/>
+    <path android:pathData="M198,291a58,20 0,1 0,116 0a58,20 0,1 0,-116 0z" android:fillColor="#FFF6DF"/>
+    <path android:pathData="M212,136h88c40,26 78,76 94,128q5,22 -18,22H136q-23,0 -18,-22C134,212 172,162 212,136z">
+      <aapt:attr name="android:fillColor"><gradient android:startX="118" android:startY="0" android:endX="394" android:endY="0">
+        <item android:offset="0" android:color="#BFB398"/><item android:offset=".3" android:color="#FBF4E2"/><item android:offset=".62" android:color="#E9DEC5"/><item android:offset="1" android:color="#A89C80"/>
+      </gradient></aapt:attr>
+    </path>
+    <path android:pathData="M237,118h38v24h-38z" android:fillColor="#05080A"/>
+  </group>
+</vector>

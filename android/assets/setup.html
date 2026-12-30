@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en" class="app">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Raya</title>
+  <link rel="stylesheet" href="/static/app/raya.css">
+  <link rel="stylesheet" href="/static/app/setup.css">
+</head>
+<body>
+  <canvas id="wall" aria-hidden="true"></canvas>
+  <main id="todo"><h1></h1><ol></ol><p></p></main>
+  <nav aria-label="Raya and Home">
+    <button type="button" data-tab="raya"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5v4M9 6.5h6c2.5 2 4.5 5 5.5 8.5H3.5c1-3.5 3-6.5 5.5-8.5zM9.5 18.5a2.6 2.6 0 0 0 5 0"/></svg>Raya</button>
+    <button type="button" data-tab="home"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4.5l8 7V20H4z"/></svg>Home</button>
+  </nav>
+  <script src="/static/app/wall.js"></script>
+  <script src="/static/app/setup.js"></script>
+</body>
+</html>

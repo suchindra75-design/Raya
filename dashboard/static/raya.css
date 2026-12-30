@@ -32,4 +32,12 @@ input { caret-color: currentColor; }
 .glass { fill: #6E6655; transition: fill 260ms; }
 .lamp.lit .glass, .key.lit .glass { fill: #FFF3D6; }
 
-@media (prefers-reduced-motion: reduce) { .glass { transition: none; } }
+/* ── The two tabs ── */
+nav { position: relative; display: grid; grid-template-columns: 1fr 1fr; padding-bottom: env(safe-area-inset-bottom, 0px); }
+nav button { height: 58px; display: flex; align-items: center; justify-content: center; gap: 9px; color: var(--quiet); }
+nav button[aria-current] { color: var(--ink); font-weight: 700; }
+nav button:focus-visible { outline-offset: -4px; }
+nav::after { content: ''; position: absolute; left: 25%; top: 51px; width: 24px; height: 3px; margin-left: -12px; border-radius: 2px; background: var(--ink); transition: transform 300ms var(--move); }
+nav:has([data-tab=home][aria-current])::after { transform: translateX(50vw); }
+
+@media (prefers-reduced-motion: reduce) { .glass, nav::after { transition: none; } }

@@ -53,13 +53,6 @@
     #file { position: absolute; width: 1px; height: 1px; opacity: 0; }
     #file:focus-visible + label { outline: 3px solid var(--ink); }
 
-    nav { position: relative; display: grid; grid-template-columns: 1fr 1fr; padding-bottom: env(safe-area-inset-bottom, 0px); }
-    nav button { height: 58px; display: flex; align-items: center; justify-content: center; gap: 9px; color: var(--quiet); }
-    nav button[aria-current] { color: var(--ink); font-weight: 700; }
-    nav button:focus-visible { outline-offset: -4px; }
-    nav::after { content: ''; position: absolute; left: 25%; top: 51px; width: 24px; height: 3px; margin-left: -12px; border-radius: 2px; background: var(--ink); transition: transform 300ms var(--move); }
-    nav:has([data-tab=home][aria-current])::after { transform: translateX(50vw); }
-
     /* Typing: the keyboard takes half the screen, so the lamp is pulled up out of the way */
     @media (max-height: 640px) {
       body:has(#inp:focus, .key input:focus) nav, #raya:has(#inp:focus) .hang { display: none; }
@@ -96,7 +89,7 @@
     @media (prefers-reduced-motion: reduce) {
       #card, #card.on { transform: none; opacity: 0; transition: opacity 200ms; }
       #card.on { opacity: 1; }
-      .view, #talk, .acts button, nav::after { transition: none; }
+      .view, #talk, .acts button { transition: none; }
     }
   </style>
 </head>
@@ -542,7 +535,7 @@
       } catch (e) {
         mic?.getTracks().forEach(t => t.stop()); ctx?.close(); sock?.close();
         talk.starting = false;
-        say('note', e.name === 'NotAllowedError' ? 'The microphone is blocked. Allow it for this page in your browser’s settings.'
+        say('note', e.name === 'NotAllowedError' ? (window.RayaApp ? 'The microphone is blocked. Allow it for Raya in the phone’s settings.' : 'The microphone is blocked. Allow it for this page in your browser’s settings.')
           : e.message === 'offline' ? 'Couldn’t reach the Mac. Try again in a moment.' : 'The microphone didn’t start. Try again.');
         return;
       }
@@ -652,6 +645,7 @@
     }
     for (const b of document.querySelectorAll('nav button')) b.onclick = () => {
       if (b.hasAttribute('aria-current')) return;
+      if (window.RayaApp && b.dataset.tab === 'home') return RayaApp.show('home');   // the Android app's Home works without the Mac
       // Home sits on top of Raya, so the phone's back gesture returns to her.
       if (b.dataset.tab === 'home') location.hash = 'home';
       else if (history.state?.top) history.back();

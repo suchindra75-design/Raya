@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Raya on Android. Built by tools/phone_app.py; see docs/phone-app.md. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.raya">
+  <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="36"/>
+  <uses-permission android:name="android.permission.INTERNET"/>
+  <uses-permission android:name="android.permission.VIBRATE"/>
+  <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+  <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
+  <uses-feature android:name="android.hardware.microphone" android:required="false"/>
+
+  <!-- No backup: a copy of this app's sign-in would be a copy of the keys to the house. -->
+  <application android:label="Raya" android:icon="@mipmap/icon" android:theme="@style/Raya" android:allowBackup="false"
+      android:dataExtractionRules="@xml/no_backup" android:networkSecurityConfig="@xml/network" android:enableOnBackInvokedCallback="false">
+    <activity android:name=".Main" android:exported="true" android:launchMode="singleTask" android:windowSoftInputMode="adjustResize"
+        android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode|density|fontScale">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN"/>
+        <category android:name="android.intent.category.LAUNCHER"/>
+      </intent-filter>
+    </activity>
+    <!-- How the Mac pairs the phone, over the cable. Apps can't hold DUMP, so none of them can point this app somewhere else. -->
+    <activity android:name=".Pair" android:exported="true" android:permission="android.permission.DUMP" android:noHistory="true"
+        android:excludeFromRecents="true" android:theme="@android:style/Theme.NoDisplay"/>
+  </application>
+</manifest>

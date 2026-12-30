@@ -38,3 +38,6 @@ firmware/**/secrets.tmp
 # Built by tools/home_cloud_setup.py
 cloud/public/
 cloud/.wrangler/
+
+# Built by tools/phone_app.py
+android/build/
