@@ -1,7 +1,7 @@
 {
-  "venvPath": "/Users/apple/Downloads/Mark-XLIX-main",
+  "venvPath": ".",
   "venv": ".venv",
   "extraPaths": [
-    "/Users/apple/Downloads/Mark-XLIX-main/.venv/lib/python3.11/site-packages"
+    ".venv/lib/python3.11/site-packages"
   ]
 }
