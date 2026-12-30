@@ -716,7 +716,7 @@ TOOL_DECLARATIONS = [
                     )
                 },
                 "key":   {"type": "STRING", "description": "Short snake_case key (e.g. name, favorite_food, sister_name)"},
-                "value": {"type": "STRING", "description": "Concise value in English (e.g. Fatih, pizza, older sister)"},
+                "value": {"type": "STRING", "description": "Concise value in English (e.g. Maya, pizza, older sister)"},
             },
             "required": ["category", "key", "value"]
         }
@@ -2758,12 +2758,7 @@ def main():
         print("[Raya] Already running — not starting a second copy.")
         return
 
-    # Things the app made under its old name (JARVIS) move to Raya's names.
-    from core.rename_migration import migrate_legacy_names
-    migrate_legacy_names()
-
     ui = RayaUI("face.png")
-    ui.migrate_legacy_shortcut()
     live: dict = {}
 
     # Double-tap Right Option wakes Raya (or puts it to sleep) from any app.

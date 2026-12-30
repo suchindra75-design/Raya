@@ -1,85 +1,71 @@
-# ⚙️ RAYA
-### A Cross-Platform Personal AI Assistant — based on Mark XLIX by FatihMakes
+<img src="docs/images/raya-phone.jpg" alt="Raya's phone app: talking to it, switching things at home, and approving a message before it is sent">
 
-> 📺 **[Watch the full setup video on YouTube](https://youtu.be/CiGdcIlnXb8))**
+# Raya
 
-A real-time voice AI that can hear, see, understand, and control your computer — on any OS. Supports Windows, macOS, and Linux. Built on the Gemini Live API for native audio streaming, delivering zero subscriptions and total digital autonomy.
+**A voice assistant that lives on my computer, does the work, and asks before anything risky.**
 
----
+Say "okay Raya" and talk. It opens apps, clicks and types, finds files, drafts messages, reads what is on the
+screen and answers out loud. Once it knows my voice it answers only to me, and it shows me a message, a deletion or a script before acting.
 
-## ✨ Overview
+[What it does](#what-it-does) · [How it works](#how-it-works) · [Try it](#try-it) · [On your phone](docs/phone-app.md) · [Home control](docs/home-control.md)
 
-Raya is a personal assistant built on the Mark XLIX foundation. Rather than adding more tools, that build focused on making the assistant truly *yours*: it starts with your computer, learns your name, and pays attention to what you're doing. The goal before the plugin era begins is a core that feels alive — not just reactive.
+## Why I built it this way
 
----
+An assistant that can click and type for you needs to know three things: when to listen, who is talking, and when to
+stop and ask. Most of my work here has gone into those three.
 
-## 🚀 Capabilities
+- **When to listen.** Raya sleeps until it hears its name. A small speech recogniser on the computer does that, so no sound leaves the computer while Raya is asleep.
+- **Who is talking.** A voice gate compares each sentence with my enrolled voice before it is sent on. The TV and other people are dropped.
+- **When to ask.** Sending, deleting, running code and shutting down show a card with exactly what will happen. It can be approved on the computer or the phone, and it declines itself if nobody answers.
 
-### Core Features
-| Feature | Description |
+## What it does
+
+- **Works the computer:** apps, windows, volume, Wi-Fi, keyboard and mouse, and the browser.
+- **Handles longer jobs:** looks at the screen, takes a step, checks the result and carries on.
+- **Messages and calls:** finds the contact and fills in the message. I press Send.
+- **Files:** finds, reads, summarises and organises them. Deleted files go to the Trash.
+- **Sees:** answers questions about the screen or the camera.
+- **Remembers:** names, preferences and projects, in a file on the computer.
+- **Goes with me:** the [Android app](docs/phone-app.md) talks to the Mac over a private link.
+- **Switches things at home:** a fan, lights, switches and charging ports on an [ESP32](docs/home-control.md), by voice or
+  from the phone, even with the Mac off.
+
+## How it works
+
+```mermaid
+flowchart LR
+  mic([Microphone]) --> clean[Echo and noise removal] --> wake{Its name?} --> gate{My voice?} --> live[Gemini Live]
+  phone([Android app]) --> live
+  live --> tools[25 tools] --> card{Risky?}
+  card -- no --> act[Do it]
+  card -- yes --> ask[Ask me first] --> act
+  tools --> brain[Model picker] --> models[Gemini and NVIDIA models]
+  tools --> relay[Online switchboard] --> esp[ESP32]
+  phone --> relay
+```
+
+**The model picker** ([core/brain.py](core/brain.py)) gives each background job a list of models from Gemini and NVIDIA. It
+moves work away from one that is slow, overloaded or out of quota, and back once it has recovered.
+
+**The switchboard** ([cloud/worker.js](cloud/worker.js)) is a small Cloudflare Worker. The ESP32 calls out to it, so
+nothing in the house is open to the internet. A lamp in the app lights only after the board confirms it switched.
+
+**The phone app** ([android/](android)) is plain Java with no libraries, under 200 KB. The light on the wall is drawn by a
+shader that stops when nothing moves.
+
+| Folder | What is in it |
 |---|---|
-| 🎙️ Real-time Voice | Ultra-low latency conversation in any language via Gemini Live API |
-| 🖥️ System Control | Launch apps, adjust volume/brightness, WiFi, shortcuts, power — all by voice |
-| 🧩 Autonomous Tasks | High-level planning for complex multi-step goals via agent mode |
-| 👁️ Visual Awareness | Real-time screen capture and webcam vision piped into your main Gemini session |
-| 🧠 Persistent Memory | Deeply remembers projects, preferences, and personal context across sessions |
-| 🤖 Raya, in person | The window's centrepiece is Raya herself: a small animated robot whose face shows her real state. She sleeps with her eyes closed, cups her ear when you talk, thinks with a hand on her chin, taps a holographic screen while she works in your apps, and talks with her mouth moving to her own voice. Her eyes follow your cursor; click to pat her, drag to stretch her, double-click and she waves. Each state has its own colour. Honours the macOS Reduce Motion setting |
-| ⌨️ Hybrid Input | Seamlessly switch between keyboard typing and voice commands |
-| 🌅 Morning Briefing | On first boot: greets you, reads the time, fetches live news headlines, and checks weather |
-| 🔔 Proactive Check-ins | After 15 minutes of silence, checks context and offers something genuinely useful |
-| 📊 Hardware Monitoring | Continuous CPU, RAM, GPU and temperature telemetry with localized voice alerts |
-| 🌤️ Weather Report | Live weather data for your city, personalized from memory |
-| 🗺️ Dynamic Content Panel | Scrollable display layer beneath the HUD that renders web results, news, and search data |
-| 🔍 Multi-Mode Web Search | `news` / `research` / `price` / `compare` / `search` — Gemini Grounded first, DDG fallback |
-| ⏰ Smart Reminders | OS-native scheduled notifications (Windows Task Scheduler / macOS LaunchAgent / Linux systemd) |
-| ✈️ Flight Finder | Live flight price and availability lookup |
-| 🎮 Game Updater | Checks and triggers game updates on Steam and Epic Games on demand |
-| 📂 File Processor | Read, summarize, and answer questions about local files |
-| 💻 Code Helper | Inline code review, debugging, and generation |
-| 🌐 Browser Control | Open URLs, navigate tabs, and interact with the browser by voice |
-| 📨 Send Message | Compose and send messages through WhatsApp, Telegram, and more |
-| 🎬 YouTube Control | Search, play, and control YouTube playback by voice |
-| 🖱️ Desktop Control | Taskbar, window management, and desktop-level operations |
-| 🧑‍💻 Silent Language Memory | Detects spoken language on first use and saves it — all future sessions adapt automatically |
-| 🏠 Home Control | Switch the fan, lights, switches and charging ports on an ESP32, by voice or [from the phone, even with the Mac off](docs/home-control.md) |
-| 📱 Remote Dashboard | Talk to Raya and approve her actions from your phone, on the same Wi-Fi or [from anywhere](docs/phone-remote.md); there is an [Android app](docs/phone-app.md) too |
+| `main.py`, `ui*.py` | The voice session and the desktop window |
+| `audio/` | Noise removal, wake word, voice recognition |
+| `actions/` | What it can do, and the approval step |
+| `core/` | Model picker, speech engines, its instructions |
+| `dashboard/`, `android/` | The phone side |
+| `home/`, `cloud/`, `firmware/` | Home control: Mac, online part, ESP32 |
+| `tests/` | More than 200 automated tests |
 
----
+## Try it
 
-## 🆕 Inherited from Mark XLIX
-
-### ⚡ Auto-Start on Boot
-The assistant now registers itself with the operating system's startup system. One click in the UI toggles it on or off. On Windows, it writes to the registry using `pythonw.exe` so no console window ever appears. On macOS it installs a LaunchAgent plist; on Linux a `.desktop` autostart entry. The button reflects the current state every time the app launches.
-
-### 🎨 Assistant Customization
-The assistant is called "Raya" by default, but you can rename it. Click `⚙ CUSTOMISE ASSISTANT` in the right panel to change:
-- **Assistant name** — displayed everywhere in the UI (title bar, header, HUD, log, footer) and injected into the Gemini system prompt so the AI knows its own name
-- **Your name** — how the assistant addresses you. Leave blank for the default language-aware addressing (`sir` / `efendim`), or set your actual name for a more personal feel
-
-Changes take effect immediately without restarting.
-
-### 📋 Clipboard Intelligence
-Copy any text of 10 or more characters and a floating panel appears at the bottom of the window. Four quick actions — **TRANSLATE**, **SUMMARISE**, **EXPLAIN**, **FIX** — send the copied content directly to the assistant with one click. The panel auto-dismisses after 8 seconds. This turns the clipboard into a silent command channel for anything on your screen.
-
-### ☀ Morning Brief Toggle + Speed Optimization
-The morning briefing can now be turned on or off with one click from the settings drawer (`⚙` → `☀ MORNING BRIEF: ON/OFF`). Users who don't want a startup briefing can disable it permanently; the setting survives restarts. The briefing itself was also re-engineered: news is now pre-fetched in a background thread the moment the session starts, running in parallel while the greeting plays. By the time the greeting finishes, the results are already ready — no extra Gemini tool-call round-trip needed. Briefing delivery is noticeably faster as a result.
-
----
-
-## 🗺️ Upstream Mark Roadmap
-
-Raya started from Mark XLIX; this is the original project's roadmap.
-
-| Mark | Focus |
-|---|---|
-| **XLVIII** | Instant interrupt · parallel news · two-phase briefing · exponential backoff · vision cooldown |
-| **XLIX** | Auto-start · clipboard intelligence · assistant customization |
-| **L** | Wake word · proactive system 2.0 · session memory / daily continuity |
-| **LI+** | Plugin system · email · quiz mode · calorie counter · and more |
-
----
-
-## ⚡ Quick Start
+You need Python 3.11 or 3.12, a microphone and a free [Gemini API key](https://aistudio.google.com/apikey).
 
 ```bash
 git clone https://github.com/suchindra75-design/Raya.git
@@ -88,71 +74,17 @@ pip install -r requirements.txt
 python main.py
 ```
 
-> ⚠️ **Installation Note:** Some OS-specific dependencies are not bundled in `requirements.txt` to keep the repo lightweight. If you hit a `ModuleNotFoundError`, install the missing package with `pip install <module_name>`.
+Raya asks for the key the first time. An NVIDIA key is optional and adds more models for background work.
 
----
+I build and test on macOS. There is code for Windows and Linux too, but it gets far less testing.
 
-## 📋 Requirements
+## Where it stands
 
-| Requirement | Details |
-| --- | --- |
-| **OS** | Windows 10/11, macOS, or Linux |
-| **Python** | 3.11 or 3.12 |
-| **Microphone** | Required for voice interaction |
-| **API Key** | Free Gemini API key (`config/api_keys.json`) |
+- **Working on my Mac:** voice, computer control, approvals and the model picker.
+- **Working on my phone:** the Android app and its Home tab. Talking to the Mac from anywhere needs a private Tailscale link.
+- **Built, waiting for hardware:** home control is tested from the phone through to a simulated board. A real ESP32 is next.
+- **Next:** more of the background work on the model picker.
 
----
+## Licence
 
-## 🗂️ Project Structure
-
-```
-Raya/
-├── main.py                  # Core loop — Gemini Live session, audio I/O, tool dispatch
-├── ui.py                    # PyQt6 HUD — stage, conversation panel, interrupt button, camera feed
-├── ui_face.py               # Raya's animated character and the colourful stage behind her
-├── setup.py                 # First-run configuration wizard
-├── actions/
-│   ├── web_search.py        # Gemini + DDG parallel search (news, research, price, compare)
-│   ├── screen_processor.py  # Screen capture & webcam vision via Gemini Live
-│   ├── reminder.py          # OS-native scheduled notifications
-│   ├── system_monitor.py    # CPU / RAM / GPU / temperature telemetry
-│   ├── computer_settings.py # Volume, brightness, WiFi, power
-│   ├── computer_control.py  # Keyboard shortcuts, mouse, window management
-│   ├── open_app.py          # Application launcher
-│   ├── browser_control.py   # Web browser control
-│   ├── file_controller.py   # File system operations
-│   ├── file_processor.py    # Document reading and summarization
-│   ├── send_message.py      # Messaging integration
-│   ├── weather_report.py    # Live weather data
-│   ├── flight_finder.py     # Flight search
-│   ├── youtube_video.py     # YouTube playback control
-│   ├── game_updater.py      # Game update management (Steam / Epic)
-│   ├── code_helper.py       # Code review and generation
-│   ├── dev_agent.py         # Developer task agent
-│   ├── desktop.py           # Desktop and taskbar control
-│   └── proactive.py         # Proactive silence-break suggestions
-├── memory/                  # Persistent key-value memory store
-├── core/
-│   └── prompt.txt           # Assistant personality and tool-routing rules
-└── config/
-    └── api_keys.json        # API key, OS setting, assistant name, user name
-```
-
----
-
-## ⚠️ License
-
-Personal and non-commercial use only.
-Licensed under **[Creative Commons BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/)**.
-
----
-
-## 👤 Credits
-
-Raya is based on **Mark XLIX** by FatihMakes, used under CC BY-NC 4.0.
-⭐ **Star the original repository to support the journey to Mark 100.**
-
-| Platform | Link |
-| --- | --- |
-| YouTube | [@FatihMakes](https://www.youtube.com/@FatihMakes) |
-| Instagram | [@fatihmakes](https://www.instagram.com/fatihmakes) |
+Non-commercial use, CC BY-NC 4.0. Details and third-party notices are in [LICENSE.md](LICENSE.md).

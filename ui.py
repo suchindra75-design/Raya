@@ -2013,28 +2013,6 @@ class MainWindow(QMainWindow):
                 f"ERR: Shortcut failed — {e} (desktop dir: '{desktop}')"
             )
 
-    _LEGACY_SHORTCUTS = ("J.A.R.V.I.S.app", "J.A.R.V.I.S.lnk", "J.A.R.V.I.S.desktop")
-
-    def _migrate_legacy_shortcut(self):
-        """Replace a desktop shortcut made under the old name with a Raya one.
-        The old one is removed only once the new one exists."""
-        import shutil
-        try:
-            desktop = self._get_desktop_dir()
-            old = [desktop / n for n in self._LEGACY_SHORTCUTS if (desktop / n).exists()]
-            if not old:
-                return
-            self._create_desktop_shortcut()
-            new = desktop / {"Windows": "Raya.lnk", "Darwin": "Raya.app"}.get(platform.system(),
-                                                                             "Raya.desktop")
-            if not new.exists():
-                return
-            for p in old:
-                shutil.rmtree(p) if p.is_dir() else p.unlink()
-            print(f"[Rename] desktop shortcut → {new.name}")
-        except Exception as e:
-            print(f"[Rename] ⚠️ desktop shortcut not renamed: {e}")
-
     def _toggle_fullscreen(self):
         if self.isFullScreen():
             self.showNormal()
@@ -2713,9 +2691,6 @@ class MainWindow(QMainWindow):
     def create_shortcut(self) -> None:
         self._create_desktop_shortcut()
 
-    def migrate_legacy_shortcut(self) -> None:
-        self._migrate_legacy_shortcut()
-
     def save_audio(self, settings: dict) -> None:
         from memory.config_manager import save_audio_settings
         save_audio_settings(settings)
@@ -2977,10 +2952,6 @@ class RayaUI:
     def wait_for_api_key(self):
         while not self._win._ready:
             time.sleep(0.1)
-
-    def migrate_legacy_shortcut(self):
-        """Main thread only: swap a JARVIS-era desktop shortcut for a Raya one."""
-        self._win.migrate_legacy_shortcut()
 
     def show_content(self, title: str, text: str):
         """Thread-safe: display content in the panel below the HUD."""

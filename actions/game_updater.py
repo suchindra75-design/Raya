@@ -898,17 +898,10 @@ def _schedule_linux(hour: int, minute: int) -> str:
 
 def _cancel_scheduled_update() -> str:
     if is_windows():
-        # also a task still under the pre-Raya name, if the rename couldn't move it
-        legacy = subprocess.run(
-            ["schtasks", "/Delete", "/TN", "JARVIS_GameUpdater", "/F"],
-            capture_output=True, text=True, **_CNW
-        )
         result = subprocess.run(
             ["schtasks", "/Delete", "/TN", "Raya_GameUpdater", "/F"],
             capture_output=True, text=True, **_CNW
         )
-        if legacy.returncode == 0 and result.returncode != 0:
-            return "Scheduled update cancelled."
         return ("Scheduled update cancelled."
                 if result.returncode == 0 else "No scheduled update found.")
     if is_mac():

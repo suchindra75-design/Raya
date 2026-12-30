@@ -185,12 +185,8 @@ def _ensure_network_access(port: int) -> None:
             except Exception:
                 return False
 
-        # Rules added before the rename to Raya still count: re-adding them
-        # under the new name would need another administrator prompt.
-        need_port    = not (_netsh_rule_exists(port_rule)
-                            or _netsh_rule_exists(f"JARVIS Dashboard Port {port}"))
-        need_prog    = not (_netsh_rule_exists(prog_rule)
-                            or _netsh_rule_exists("JARVIS Dashboard Python"))
+        need_port    = not _netsh_rule_exists(port_rule)
+        need_prog    = not _netsh_rule_exists(prog_rule)
 
         # Networks marked "Public" are left alone on purpose: silently switching
         # them to "Private" would relax Windows' protections on café/hotel Wi-Fi.
