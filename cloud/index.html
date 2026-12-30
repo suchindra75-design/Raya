@@ -4,8 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <title>Raya Home</title>
-  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#FFFFFF">
-  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#191A18">
+  <meta name="theme-color" content="#10181C">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Home">
   <link rel="manifest" href="/manifest.webmanifest">
@@ -16,6 +15,7 @@
   <link rel="stylesheet" href="/page.css">
 </head>
 <body>
+  <canvas id="wall" aria-hidden="true"></canvas>
   <main id="home" hidden>
     <header>
       <div><h1>Home</h1></div>
@@ -31,6 +31,7 @@
     <code>python tools/home_cloud_setup.py --phone</code>
   </main>
   <script src="/page.js"></script>
+  <script src="/static/app/wall.js"></script>
   <script src="/static/app/home.js"></script>
 </body>
 </html>

@@ -228,7 +228,7 @@ class OnThePhone(unittest.TestCase):
             self.assertEqual(self.c.post(f"/api/home/{path}", json={"id": "fan", "on": True}).status_code, 401)
 
     def test_the_page_can_load_its_own_files_and_nothing_else(self):
-        for name in ("raya.css", "home.css", "home.js", "national-park-bold.ttf"):
+        for name in ("raya.css", "home.css", "home.js", "wall.js", "instrument-sans-bold.ttf"):
             self.assertEqual(self.c.get(f"/static/app/{name}").status_code, 200, name)
         for name in ("app.html", "..%2fserver.py", "crypto-js.min.js"):
             self.assertEqual(self.c.get(f"/static/app/{name}").status_code, 404, name)

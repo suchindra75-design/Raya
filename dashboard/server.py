@@ -518,8 +518,8 @@ def _note_page(title: str, text: str, script: str = "") -> str:
 </style></head><body><h1>{title}</h1><p>{text}</p>{script}</body></html>"""
 
 
-_ASSETS = {"raya.css": "text/css", "home.css": "text/css", "home.js": "text/javascript",
-           "national-park-regular.ttf": "font/ttf", "national-park-bold.ttf": "font/ttf"}
+_ASSETS = {"raya.css": "text/css", "home.css": "text/css", "home.js": "text/javascript", "wall.js": "text/javascript",
+           "instrument-sans-regular.ttf": "font/ttf", "instrument-sans-bold.ttf": "font/ttf"}
 _IMAGES = {p.name for p in (STATIC_DIR / "img").glob("*.png")}
 
 

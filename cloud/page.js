@@ -6,6 +6,7 @@ const api = (path, body) => fetch(path, { method: 'POST', headers: { 'Content-Ty
 function unpaired(why) {
   $('home').hidden = true; $('unpaired').hidden = false;
   if (why) $('why').textContent = why;
+  window.wall?.wake();                                   // take the lamps' light off the wall
 }
 
 (() => {

@@ -27,7 +27,7 @@ from tools.home_board_setup import OUT, this_computer, write      # noqa: E402
 
 CLOUD, STATIC = ROOT / "cloud", ROOT / "dashboard" / "static"
 WRANGLER = "wrangler@4.177.0"                               # the version this was tested with
-SHARED = ("raya.css", "home.css", "home.js", "national-park-regular.ttf", "national-park-bold.ttf", "national-park-OFL.txt")
+SHARED = ("raya.css", "home.css", "home.js", "wall.js", "instrument-sans-regular.ttf", "instrument-sans-bold.ttf", "instrument-sans-OFL.txt")
 
 
 def build(out: Path) -> None:

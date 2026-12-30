@@ -1,4 +1,4 @@
-"""Draw the phone app's icons: Raya's face as raya.css draws it, on the counter's marigold.
+"""Draw the phone app's icons: Raya's lamp, lit, on the dark wall.
 
     python tools/make_phone_icons.py
 """
@@ -7,28 +7,31 @@ from pathlib import Path
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from PyQt6.QtCore import QByteArray, QRectF                  # noqa: E402
+from PyQt6.QtCore import QByteArray, QRectF, Qt              # noqa: E402
 from PyQt6.QtGui import QColor, QGuiApplication, QImage, QPainter      # noqa: E402
 from PyQt6.QtSvg import QSvgRenderer                         # noqa: E402
 
 OUT = Path(__file__).resolve().parent.parent / "dashboard" / "static" / "img"
-FACE = b"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="8 0 152 152">
-<path d="M84 30V14" stroke="#161614" stroke-width="6" stroke-linecap="round"/>
-<circle cx="84" cy="11" r="8" fill="#FFC233" stroke="#161614" stroke-width="5"/>
-<rect x="16" y="28" width="136" height="118" rx="54" fill="#FDFDFB" stroke="#161614" stroke-width="5"/>
-<rect x="33" y="50" width="102" height="66" rx="31" fill="#161614"/>
-<g fill="#7FEBFF"><rect x="54" y="66" width="15" height="25" rx="7.5"/><rect x="99" y="66" width="15" height="25" rx="7.5"/></g>
-<path d="M75 97q9 7 18 0" fill="none" stroke="#7FEBFF" stroke-width="5" stroke-linecap="round"/></svg>"""
+LAMP = b"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs>
+<linearGradient id="s" x1="0" x2="1"><stop offset="0" stop-color="#BFB398"/><stop offset=".3" stop-color="#FBF4E2"/><stop offset=".62" stop-color="#E9DEC5"/><stop offset="1" stop-color="#A89C80"/></linearGradient>
+<linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFC978" stop-opacity=".95"/><stop offset="1" stop-color="#E08E35" stop-opacity="0"/></linearGradient></defs>
+<path d="M210 292 60 560H452L302 292z" fill="url(#b)"/>
+<path d="M256-80V130" stroke="#05080A" stroke-width="10"/>
+<ellipse cx="256" cy="291" rx="58" ry="20" fill="#FFF6DF"/>
+<path d="M212 136h88c40 26 78 76 94 128q5 22-18 22H136q-23 0-18-22C134 212 172 162 212 136z" fill="url(#s)"/>
+<rect x="237" y="118" width="38" height="24" rx="5" fill="#05080A"/></svg>"""
 
 
 def draw(size: int, share: float) -> QImage:
-    """`share` is how much of the icon's width she takes."""
+    """`share` shrinks the drawing towards the middle, for icons a phone cuts to its own shape."""
     img = QImage(size, size, QImage.Format.Format_RGB32)
-    img.fill(QColor("#FFC233"))
+    img.fill(QColor("#131D22"))
     p = QPainter(img)
     p.setRenderHint(QPainter.RenderHint.Antialiasing)
     w = size * share
-    QSvgRenderer(QByteArray(FACE)).render(p, QRectF((size - w) / 2, (size - w) / 2 - size * .015, w, w))
+    svg = QSvgRenderer(QByteArray(LAMP))
+    svg.setAspectRatioMode(Qt.AspectRatioMode.KeepAspectRatio)
+    svg.render(p, QRectF((size - w) / 2, (size - w) / 2, w, w))
     p.end()
     return img
 
@@ -36,7 +39,7 @@ def draw(size: int, share: float) -> QImage:
 if __name__ == "__main__":
     app = QGuiApplication([])
     OUT.mkdir(exist_ok=True)
-    for name, size, share in (("icon-192", 192, .74), ("icon-512", 512, .74),
-                              ("icon-maskable-512", 512, .58), ("apple-touch-icon", 180, .74)):
+    for name, size, share in (("icon-192", 192, 1), ("icon-512", 512, 1),
+                              ("icon-maskable-512", 512, .8), ("apple-touch-icon", 180, 1)):
         draw(size, share).save(str(OUT / f"{name}.png"))
         print(OUT / f"{name}.png")

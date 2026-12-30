@@ -4,112 +4,115 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <title>Raya</title>
-  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#FFFFFF">
-  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#191A18">
+  <meta name="theme-color" content="#10181C">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Raya">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/static/img/icon-192.png">
   <link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png">
-  <link rel="preload" href="/static/app/national-park-bold.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="/static/app/instrument-sans-bold.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="/static/app/raya.css">
   <link rel="stylesheet" href="/static/app/home.css">
   <style>
     html { overscroll-behavior: none; }
     body { height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; overscroll-behavior: none;
            padding: 0 env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px); }
-    .view { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+    .view { flex: 1; min-height: 0; display: flex; flex-direction: column; transition: opacity 220ms var(--out); }
+    @starting-style { .view { opacity: 0; } }
+
+    #raya header { align-items: flex-start; min-height: 74px; }
+    #raya header div { max-width: calc(50vw - 32px); }    /* clear of the lamp's cable */
+    #raya header button { margin-top: -6px; margin-left: auto; }
 
     /* What was said. Her latest answer is the biggest thing on the screen. */
-    #feed { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 12px 20px 132px;
-            display: flex; flex-direction: column; }
+    #feed { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 34px 20px 20px;
+            display: flex; flex-direction: column; -webkit-mask: linear-gradient(transparent, #000 44px); mask: linear-gradient(transparent, #000 44px); }
     #feed > :first-child { margin-top: auto; }
     .m { max-width: 34em; overflow-wrap: anywhere; white-space: pre-wrap; margin-top: 6px; }
     .m.user { color: var(--quiet); margin-top: 26px; }
     .m.raya { font-size: 1.1875rem; }
-    .m.raya:not(:has(~ .raya)) { font-size: 1.625rem; line-height: 1.25; letter-spacing: -.005em; text-wrap: pretty; }
+    .m.raya:not(:has(~ .raya)) { font-size: 1.5625rem; line-height: 1.22; letter-spacing: -.02em; text-wrap: pretty; }
     .m.failed { color: var(--bad); }
     .m.note { color: var(--quiet); margin-top: 18px; }
     .m.file { margin-top: 18px; padding: 12px 0; border-block: 1px solid var(--rule); font-weight: 700; }
     .m.file small { display: block; font-size: 1rem; font-weight: 400; color: var(--quiet); }
     .m.file a { display: inline-block; padding: 10px 0 4px; color: inherit; text-underline-offset: 4px; }
-    #empty { font-size: 1.625rem; line-height: 1.25; max-width: 15em; text-wrap: balance; }
+    #empty { font-size: 1.5625rem; line-height: 1.22; letter-spacing: -.02em; max-width: 15em; text-wrap: balance; }
 
-    #talk { display: block; width: 100%; padding: 20px 20px 14px; font-size: 1.75rem; line-height: 1.15; font-weight: 700; text-align: center; }
-    #talk:active { background: rgba(0, 0, 0, .07); }
-    #form { display: flex; gap: 8px; align-items: center; padding: 0 12px 12px; }
-    #inp { flex: 1; min-width: 0; height: 50px; padding: 0 16px; border: 0; border-radius: 10px; background: #fff; color: #161614; }
-    #inp::placeholder { color: #5F605A; opacity: 1; }
-    #form button, #form label { width: 50px; height: 50px; flex: none; display: grid; place-items: center; border-radius: 10px; cursor: pointer; }
-    #form button { background: var(--on-counter); color: #fff; }
-    #form button:active, #form label:active { opacity: .7; }
+    .dock { padding: 0 16px 10px; }
+    #talk { display: block; width: 100%; min-height: 62px; border-radius: 31px; font-size: 1.25rem; font-weight: 700; letter-spacing: -.01em; color: var(--on-enamel);
+            background: var(--enamel); box-shadow: 0 8px 16px -6px rgba(0, 0, 0, .6), inset 0 1px 0 rgba(255, 255, 255, .55); transition: transform 130ms var(--out); }
+    #talk:active { transform: scale(.975); }
+    #form { display: flex; gap: 4px; align-items: center; margin-top: 10px; border-radius: 27px; background: rgba(8, 13, 16, .78); box-shadow: inset 0 0 0 1px var(--rule); }
+    #form:focus-within { box-shadow: inset 0 0 0 2px var(--ink); }
+    #inp { flex: 1; min-width: 0; height: 54px; border: 0; background: none; outline: none; }
+    #inp::placeholder { color: var(--quiet); opacity: 1; }
+    #form button, #form label { width: 52px; height: 54px; flex: none; display: grid; place-items: center; cursor: pointer; border-radius: 27px; }
+    #form button:active, #form label:active { opacity: .55; }
     #file { position: absolute; width: 1px; height: 1px; opacity: 0; }
-    #file:focus-visible + label { outline: 3px solid var(--on-counter); }
+    #file:focus-visible + label { outline: 3px solid var(--ink); }
 
-    nav { display: grid; grid-template-columns: 1fr 1fr; padding-bottom: env(safe-area-inset-bottom, 0px); }
-    nav button { height: 62px; display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--quiet); }
+    nav { position: relative; display: grid; grid-template-columns: 1fr 1fr; padding-bottom: env(safe-area-inset-bottom, 0px); }
+    nav button { height: 58px; display: flex; align-items: center; justify-content: center; gap: 9px; color: var(--quiet); }
     nav button[aria-current] { color: var(--ink); font-weight: 700; }
-    nav button[aria-current] .icon { fill: var(--ink); }
-    nav button[aria-current] .eyes { stroke: var(--ground); }
     nav button:focus-visible { outline-offset: -4px; }
+    nav::after { content: ''; position: absolute; left: 25%; top: 51px; width: 24px; height: 3px; margin-left: -12px; border-radius: 2px; background: var(--ink); transition: transform 300ms var(--move); }
+    nav:has([data-tab=home][aria-current])::after { transform: translateX(50vw); }
 
-    /* Typing: the keyboard takes half the screen, so she steps down */
+    /* Typing: the keyboard takes half the screen, so the lamp is pulled up out of the way */
     @media (max-height: 640px) {
-      body:has(input:focus) nav, #raya:has(#inp:focus) :is(.raya-fig, .raya-hands) { display: none; }
-      #raya:has(#inp:focus) #feed { padding-bottom: 14px; }
-      #raya:has(#inp:focus) #talk { font-size: 1.1875rem; padding: 12px; }
+      body:has(#inp:focus, .key input:focus) nav, #raya:has(#inp:focus) .hang { display: none; }
+      #raya:has(#inp:focus) #talk { min-height: 48px; font-size: 1.0625rem; }
     }
 
     /* Approval: nothing leaves the Mac until this is answered */
-    #scrim { position: fixed; inset: 0; background: rgba(0, 0, 0, .55); opacity: 0; pointer-events: none; transition: opacity 200ms; }
+    #scrim { position: fixed; inset: 0; background: rgba(5, 9, 11, .68); opacity: 0; pointer-events: none; transition: opacity 200ms; }
     #scrim.on { opacity: 1; pointer-events: auto; }
     #card { position: fixed; left: 0; right: 0; bottom: 0; margin: 0 auto; max-width: 560px; max-height: 90dvh; display: flex; flex-direction: column;
-            background: #FFC233; color: var(--on-counter); padding: 24px 16px calc(16px + env(safe-area-inset-bottom, 0px));
-            transform: translateY(105%); visibility: hidden; transition: transform 320ms var(--out), visibility 0s 320ms; }
-    #card.on { transform: none; visibility: visible; transition: transform 320ms var(--out); }
-    #card :focus-visible { outline-color: var(--on-counter); }
-    #card h2 { font-size: 1.75rem; line-height: 1.1; letter-spacing: -.01em; padding: 0 4px; }
+            background: #E9DFC9; color: var(--on-enamel); border-radius: 22px 22px 0 0; padding: 24px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+            transform: translateY(105%); visibility: hidden; transition: transform 260ms var(--out), visibility 0s 260ms; }
+    #card.on { transform: none; visibility: visible; transition: transform 380ms cubic-bezier(.32, .72, 0, 1); }
+    #card :focus-visible { outline-color: var(--on-enamel); }
+    #card h2 { font-size: 1.625rem; line-height: 1.12; letter-spacing: -.02em; padding: 0 4px; }
     #card h2:focus { outline: none; }                   /* focused for screen readers, not a control */
-    #left { padding: 4px 4px 0; font-variant-numeric: tabular-nums; }
+    #left { padding: 4px 4px 0; color: var(--on-quiet); font-variant-numeric: tabular-nums; }
     #cnew { margin: 10px 4px 0; font-weight: 700; }
-    #fields { margin: 16px 0 12px; padding: 16px; overflow-y: auto; overscroll-behavior: contain; color: #161614;
+    #fields { margin: 16px 0 12px; padding: 16px; overflow-y: auto; overscroll-behavior: contain;
               /* a shade at the bottom edge until the end is reached, so a long message never looks finished */
-              background: linear-gradient(#fff, #fff) bottom / 100% 34px no-repeat local, linear-gradient(transparent, rgba(0, 0, 0, .3)) bottom / 100% 18px no-repeat scroll, #fff;
+              background: linear-gradient(#FFFCF4, #FFFCF4) bottom / 100% 34px no-repeat local, linear-gradient(transparent, rgba(36, 27, 14, .32)) bottom / 100% 18px no-repeat scroll, #FFFCF4;
               border-radius: 10px; display: grid; gap: 14px; }
-    #fields dt { color: #5F605A; }
+    #fields dt { color: var(--on-quiet); }
     #fields dd { font-size: 1.125rem; white-space: pre-wrap; overflow-wrap: anywhere; }
     #cnote { padding: 0 4px 14px; }
     .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .acts button { min-height: 58px; padding: 8px 12px; border-radius: 10px; font-size: 1.1875rem; font-weight: 700; }
-    #no { box-shadow: inset 0 0 0 2px var(--on-counter); }
-    #yes { background: var(--on-counter); color: #fff; }
+    .acts button { min-height: 58px; padding: 8px 12px; border-radius: 29px; font-size: 1.125rem; font-weight: 700; transition: transform 130ms var(--out); }
+    #no { box-shadow: inset 0 0 0 2px var(--on-enamel); }
+    #yes { background: var(--on-enamel); color: #FBF5E6; }
     #yes:disabled { opacity: .4; }
-    .acts button:active { opacity: .75; }
+    .acts button:active { transform: scale(.975); }
 
-    @media (hover: hover) and (pointer: fine) { #talk:hover { background: rgba(0, 0, 0, .05); } }
+    @media (hover: hover) and (pointer: fine) { #talk:hover { filter: brightness(1.05); } }
     @media (prefers-reduced-motion: reduce) {
       #card, #card.on { transform: none; opacity: 0; transition: opacity 200ms; }
       #card.on { opacity: 1; }
+      .view, #talk, .acts button, nav::after { transition: none; }
     }
   </style>
 </head>
 <body>
+  <canvas id="wall" aria-hidden="true"></canvas>
   <main id="raya" class="view" data-raya="gone">
     <header>
       <div><h1>Raya</h1><p id="state" role="status">Connecting…</p></div>
       <button id="sound" type="button"></button>
     </header>
+    <div class="hang" aria-hidden="true"><div class="lamp" id="lamp"><svg viewBox="0 0 156 92">
+        <defs><linearGradient id="shade" x1="0" x2="1"><stop offset="0" stop-color="#BFB398"/><stop offset=".3" stop-color="#F4ECD9"/><stop offset=".62" stop-color="#E3D8BF"/><stop offset="1" stop-color="#AFA388"/></linearGradient></defs>
+        <ellipse class="glass" cx="78" cy="80" rx="30" ry="10"/><path fill="url(#shade)" d="M56 6h44c20 13 40 40 48 67q2 7-6 7H14q-8 0-6-7C16 46 36 19 56 6z"/><rect x="69" y="-3" width="18" height="11" rx="2" fill="#070B0D"/>
+      </svg></div></div>
     <div id="feed" aria-live="polite" tabindex="-1"><p id="empty">Tap Talk and speak, or type below. Raya does it on your Mac.</p></div>
-    <div class="counter">
-      <div class="raya-fig" aria-hidden="true"><svg viewBox="0 0 168 150">
-        <path class="stalk" d="M84 30V14"/><circle class="bulb" cx="84" cy="11" r="7"/>
-        <rect class="shell" x="16" y="28" width="136" height="118" rx="54"/>
-        <rect class="visor" x="33" y="50" width="102" height="66" rx="31"/>
-        <rect class="eye" x="54" y="66" width="15" height="25" rx="7.5"/><rect class="eye" x="99" y="66" width="15" height="25" rx="7.5"/>
-        <path class="mouth" d="M75 97q9 7 18 0"/><ellipse class="talking" cx="84" cy="98" rx="10" ry="8"/>
-      </svg></div>
-      <svg class="raya-hands" viewBox="0 0 220 30" aria-hidden="true"><circle cx="16" cy="15" r="13"/><circle cx="204" cy="15" r="13"/></svg>
+    <div class="dock">
       <button id="talk" type="button">Talk</button>
       <form id="form">
         <input id="file" type="file" multiple aria-label="Send a file to the Mac">
@@ -133,7 +136,7 @@
   </main>
 
   <nav aria-label="Raya and Home">
-    <button type="button" data-tab="raya"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5V3"/><rect x="3" y="6.5" width="18" height="14" rx="6"/><path class="eyes" d="M9 12v3M15 12v3"/></svg>Raya</button>
+    <button type="button" data-tab="raya"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5v4M9 6.5h6c2.5 2 4.5 5 5.5 8.5H3.5c1-3.5 3-6.5 5.5-8.5zM9.5 18.5a2.6 2.6 0 0 0 5 0"/></svg>Raya</button>
     <button type="button" data-tab="home"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4.5l8 7V20H4z"/></svg>Home</button>
   </nav>
 
@@ -151,6 +154,7 @@
   </section>
 
   <script src="/static/crypto.js"></script>
+  <script src="/static/app/wall.js"></script>
   <script>
     const $ = id => document.getElementById(id);
     const feed = $('feed');
@@ -275,20 +279,27 @@
       $('state').textContent = turnedOff ? 'Turned off on the Mac. Turn it on in Settings, Remote'
         : !online ? 'Can’t reach the Mac. Trying again…'
         : speaking() ? 'Speaking' : talk.on ? (talk.hearing ? 'Hearing you' : 'Listening, go ahead')
-        : asleep ? 'Asleep. Talk to wake her' : 'Awake';
+        : asleep ? 'Asleep' : 'Awake';
       $('talk').textContent = speaking() ? 'Stop Raya' : talk.on ? 'Tap to finish' : 'Talk';
       $('raya').dataset.raya = !online ? 'gone' : speaking() ? 'speaking' : talk.on ? 'listening' : asleep ? 'asleep' : 'awake';
+      wall.wake();
       window.homeLink?.(online);
     }
 
     // ── Conversation ─────────────────────────────────────────────────────────
     const empty = $('empty'), mine = new Set(), files = new Map();
 
+    // The newest message stays in view when the keyboard opens or the talk area changes size.
+    let atBottom = true;
+    feed.addEventListener('scroll', () => { atBottom = feed.scrollHeight - feed.scrollTop - feed.clientHeight < 60; });
+    new ResizeObserver(() => { if (atBottom) feed.scrollTop = feed.scrollHeight; wall.wake(); }).observe(feed);
+
     function put(node) {
       const atEnd = feed.scrollHeight - feed.scrollTop - feed.clientHeight < 120;
       empty.remove();
       feed.append(node);
       if (atEnd) feed.scrollTop = feed.scrollHeight;
+      wall.wake();
       return node;
     }
     function say(who, text, cid) {
@@ -429,7 +440,7 @@
     $('no').onclick = () => answer(false);
 
     // ── Raya's voice, played here ────────────────────────────────────────────
-    let out = null, nextAt = 0, sources = new Set(), wantSound = localStorage.getItem('raya_sound') !== 'off';
+    let out = null, voice = null, nextAt = 0, sources = new Set(), wantSound = localStorage.getItem('raya_sound') !== 'off';
     const speaking = () => sources.size > 0;
 
     function unlockVoice() {                             // phones only allow sound after a tap
@@ -438,6 +449,7 @@
         const AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return;
         out = new AC({ sampleRate: 24000 });
+        voice = out.createAnalyser(); voice.fftSize = 512; voice.connect(out.destination);   // her lamp follows this
         out.onstatechange = () => {                      // a phone call takes the sound away mid-sentence
           if (out.state !== 'running') hushVoice();
           tellSpeaker();
@@ -456,7 +468,7 @@
       const b = out.createBuffer(1, pcm.length, 24000), f = b.getChannelData(0);
       for (let i = 0; i < pcm.length; i++) f[i] = pcm[i] / 32768;
       const s = out.createBufferSource();
-      s.buffer = b; s.connect(out.destination);
+      s.buffer = b; s.connect(voice);
       if (nextAt < out.currentTime + .02) nextAt = out.currentTime + .15;   // a small cushion for the network
       s.start(nextAt); nextAt += b.duration;
       const first = !sources.size;
@@ -552,7 +564,7 @@
       let e = 0;
       for (const v of f) e += v * v;
       const rms = Math.sqrt(e / f.length);
-      $('raya').style.setProperty('--level', Math.min(1, rms * 7).toFixed(2));
+      light.level = Math.min(1, rms * 7);
       if (speaking() || now - quietSince < 350) {         // that's her, not you
         if (talk.hearing) finishTurn();
         talk.before = []; talk.loud = 0; talk.last = now;
@@ -588,7 +600,7 @@
       talk.sock.onclose = null; talk.sock.close();
       talk.mic.getTracks().forEach(t => t.stop());
       talk.ctx.close(); talk.lock?.release().catch(() => {});
-      $('raya').style.setProperty('--level', 0);
+      light.level = 0;
       showState();
     }
     $('talk').onclick = () => {
@@ -601,12 +613,40 @@
       talk.on ? stopTalking() : startTalking();
     };
 
+    // ── Raya's lamp: bright when she's awake, a narrow beam while she listens, moving with her voice ──
+    const light = { level: 0, heard: 0, on: 0, narrow: 0, shade: 1 }, wave = new Float32Array(512);
+    wall.scene($('raya'), (dt, t) => {
+      const state = $('raya').dataset.raya, base = { gone: 0, asleep: .28, awake: .8, listening: .85, speaking: .62 }[state];
+      let level = state === 'listening' ? light.level : 0;
+      if (state === 'speaking' && voice) {
+        voice.getFloatTimeDomainData(wave);
+        let e = 0;
+        for (const v of wave) e += v * v;
+        level = Math.min(1, Math.sqrt(e / wave.length) * 5);
+      }
+      light.heard = wall.ease(light.heard, level, level > light.heard ? 22 : 9, dt);
+      light.on = wall.ease(light.on, base, 7, dt);
+      light.narrow = wall.ease(light.narrow, state === 'listening' ? 1 : 0, 6, dt);
+      // A long talk reaches up into the brightest light, so the lamp turns down to keep it readable.
+      const shade = feed.firstElementChild?.offsetTop - feed.offsetTop < 110 ? .36 : 1;
+      light.shade = wall.ease(light.shade, shade, 5, dt);
+      const sway = wall.calm ? 0 : light.narrow * Math.sin(t * 1.9) * .022;
+      $('lamp').style.transform = sway ? `rotate(${sway.toFixed(4)}rad)` : '';
+      $('lamp').classList.toggle('lit', state !== 'gone');
+      const g = $('lamp').querySelector('.glass').getBoundingClientRect(), up = !g.width;      // pulled up while typing
+      return {
+        lamps: [{ x: up ? innerWidth / 2 : g.x + g.width / 2, y: up ? -20 : g.bottom - 3, on: light.shade * (light.on + light.heard * (state === 'speaking' ? .75 : .3)), narrow: light.narrow }],
+        moving: state === 'listening' || state === 'speaking' || light.on !== base || light.shade !== shade || light.narrow > 0 || light.heard > 0,
+      };
+    });
+
     // ── Raya and Home ────────────────────────────────────────────────────────
     function showTab() {
       const tab = location.hash === '#home' ? 'home' : 'raya';
       for (const t of ['raya', 'home']) $(t).hidden = t !== tab;
       for (const b of document.querySelectorAll('nav button'))
         b.dataset.tab === tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
+      wall.wake();
       if (tab === 'raya') feed.scrollTop = feed.scrollHeight;
       else stopTalking();                                // never listen where the screen doesn't say so
     }
